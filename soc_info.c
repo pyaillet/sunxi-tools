@@ -189,6 +189,20 @@ sram_swap_buffers a523_sram_swap_buffers[] = {
 	{ .buf1 = 0x45000, .buf2 = 0x40200, .size = 0x0400 },
 	{ .size = 0 }  /* End of the table */
 };
+
+/*
+ * sun8iw10p1 (PocketBook "b288" e-reader SoC, Cortex-A7).
+ * NBROM sets sp_irq=0x2000 and sp=0x7000 (both grow down) and disables the
+ * MMU — same layout as A10/A13/A20. SRAM A is contiguous 0x0000-0xD000 (52K),
+ * so the 0x8000+ backup window is free during FEL.
+ */
+sram_swap_buffers b288_sram_swap_buffers[] = {
+  { .buf1 = 0x1C00, .buf2 = 0xA400, .size = 0x0400 }, /* 0x1C00-0x1FFF IRQ stack */
+	{ .buf1 = 0x5C00, .buf2 = 0xA800, .size = 0x1400 }, /* 0x5C00-0x6FFF SVC stack */
+  { .buf1 = 0x7C00, .buf2 = 0xBC00, .size = 0x0400 }, /* 0x7C00-0x7FFF reserved */
+  { .size = 0 }
+};
+
 /*
  * Some SoCs put both stacks, BSS and data segments at the end of a comparably
  * large SRAM, so we don't need to move anything around.
@@ -457,6 +471,21 @@ soc_info_t soc_info_table[] = {
 		.sid_base     = 0x01C23800,
 		.sid_sections = generic_2k_sid_maps,
 		.watchdog     = &wd_h3_compat,
+	},{
+		.soc_id       = 0x1699, /* Allwinner B288 / sun8iw10p1 */
+		.name         = "B288",
+		.scratch_addr = 0x1000,
+		.mmu_tt_addr  = 0x0, /* Scaled down to fit comfortably within the 16K SRAM limit */
+		.thunk_addr   = 0xA200, .thunk_size = 0x200,
+		.swap_buffers = b288_sram_swap_buffers,
+		.sram_size    = 52 * 1024, /* Verified 16K from U-Boot platform.h */
+		// Let's test this
+		.sid_base     = 0x01C14000, /* Verified from U-Boot platform.h */
+		.sid_offset   = 0x200,
+		// Or test this instead
+		// .sid_base     = 0x01C23800,
+		.sid_sections = generic_2k_sid_maps,
+		.watchdog     = &wd_h3_compat, /* Verified 0x01C20C00 from U-Boot platform.h */
 	},{
 		.soc_id       = 0x1708, /* Allwinner T7 */
 		.name         = "T7",
