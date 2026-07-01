@@ -479,11 +479,8 @@ soc_info_t soc_info_table[] = {
 		.thunk_addr   = 0xA200, .thunk_size = 0x200,
 		.swap_buffers = b288_sram_swap_buffers,
 		.sram_size    = 52 * 1024, /* Verified 16K from U-Boot platform.h */
-		// Let's test this
 		.sid_base     = 0x01C14000, /* Verified from U-Boot platform.h */
-		.sid_offset   = 0x200,
-		// Or test this instead
-		// .sid_base     = 0x01C23800,
+		.sid_offset   = 0x0,
 		.sid_sections = generic_2k_sid_maps,
 		.watchdog     = &wd_h3_compat, /* Verified 0x01C20C00 from U-Boot platform.h */
 	},{
